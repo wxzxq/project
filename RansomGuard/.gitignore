@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+report.json
+report.html
+_smoke_*.py
+*.log

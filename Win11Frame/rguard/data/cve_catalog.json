@@ -1,0 +1,73 @@
+{
+  "_meta": {
+    "description": "勒索病毒常利用的高危漏洞离线目录，KB 号为典型修复补丁，需结合具体系统版本核实",
+    "source": "公开 CVE / MSRC 资料整理的防御性检测清单",
+    "note": "仅用于离线自查提示，不构成完整性保证"
+  },
+  "entries": [
+    {
+      "cve": "MS17-010",
+      "name": "EternalBlue SMBv1 远程代码执行",
+      "severity": "CRITICAL",
+      "kb": ["KB4012212", "KB4012213", "KB4012214", "KB4012598"],
+      "check_hint": "SMBv1 是否启用 + 是否安装 MS17-010 补丁",
+      "remediation": "禁用 SMBv1，安装 MS17-010 对应系统补丁，关闭 445 端口外网暴露"
+    },
+    {
+      "cve": "CVE-2019-0708",
+      "name": "BlueKeep RDP 远程代码执行",
+      "severity": "CRITICAL",
+      "kb": ["KB4499175", "KB4499180", "KB4499164"],
+      "check_hint": "RDP 是否开启 + 系统版本是否为受影响版本",
+      "remediation": "升级系统并安装对应补丁，受限网络启用 NLA，关闭外网 3389"
+    },
+    {
+      "cve": "CVE-2020-1472",
+      "name": "Zerologon NetLogon 提权",
+      "severity": "CRITICAL",
+      "kb": ["KB4569708", "KB4571732"],
+      "check_hint": "域控是否安装 2020-08 后累计更新",
+      "remediation": "域控安装 KB4569708 及后续更新，开启强制模式"
+    },
+    {
+      "cve": "CVE-2021-34527",
+      "name": "PrintNightmare 打印服务 RCE",
+      "severity": "HIGH",
+      "kb": ["KB5004945", "KB5004946", "KB5004954"],
+      "check_hint": "Print Spooler 服务状态 + 补丁",
+      "remediation": "安装补丁，非打印服务器禁用 Print Spooler 服务"
+    },
+    {
+      "cve": "CVE-2021-44228",
+      "name": "Log4Shell Log4j2 远程代码执行",
+      "severity": "CRITICAL",
+      "kb": [],
+      "check_hint": "第三方 Java 应用 Log4j2 版本（非系统补丁，需应用侧自查）",
+      "remediation": "升级 Log4j2 至 2.17.1+，排查引入 Log4j2 的第三方应用"
+    },
+    {
+      "cve": "CVE-2020-0601",
+      "name": "CurveBall 证书欺骗",
+      "severity": "HIGH",
+      "kb": ["KB4534273", "KB4534310"],
+      "check_hint": "Crypt32 相关系统补丁",
+      "remediation": "安装 2020-01 累计更新"
+    },
+    {
+      "cve": "CVE-2022-30190",
+      "name": "Follina MSDT 代码执行",
+      "severity": "HIGH",
+      "kb": ["KB5014697", "KB5014699"],
+      "check_hint": "系统累计更新 + MSDT 协议是否禁用",
+      "remediation": "安装 2022-06 累计更新，禁用 ms-msdt URL 协议"
+    },
+    {
+      "cve": "CVE-2023-36884",
+      "name": "Office/HTML 远程代码执行（勒索团伙利用）",
+      "severity": "HIGH",
+      "kb": [],
+      "check_hint": "Office 是否为最新版（应用侧自查）",
+      "remediation": "更新 Office 至最新版，开启攻击面防护规则"
+    }
+  ]
+}
