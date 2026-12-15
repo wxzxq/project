@@ -35,12 +35,32 @@ python main.py canary --roots C:\Users\Public D:\data
 
 退出码：`0` = 无高危，`2` = 发现 CRITICAL/HIGH（便于 CI 集成）。
 
+## 分级自动修复（可选，默认不启用）
+
+检测默认**只读**。加 `--fix` 才会执行加固修复，按风险分三级：
+
+```powershell
+python main.py harden --dry-run          # 只预览将修复什么，不改系统
+python main.py harden --fix              # 执行 A 级（低风险，自动）
+python main.py harden --fix --yes-b      # 执行 A+B 级（B 级改动注册表，部分需重启）
+python main.py scan --fix --rollback C:\rollback.ps1   # 指定回滚脚本路径
+```
+
+| 级别 | 动作 | 处理方式 |
+|---|---|---|
+| **A** | 启用防火墙、启用受控文件夹访问(CFA)、禁用 SMBv1、建还原点 | 自动执行 |
+| **B** | 启用 UAC、启用 LSA 保护、RDP 强制 NLA | 需 `--yes-b` 确认，部分需重启 |
+| **C** | 安装补丁、关闭 RDP、删除文件、改密码策略 | **永不自动执行** |
+
+安全机制：修复前尝试创建系统还原点；每项记录原值并生成 PowerShell 回滚脚本（改前状态可恢复）；修复后自动复检剩余项。修复全程有操作日志。
+
 ## 说明与边界
 
-- 所有检查均为**只读**，不会禁用服务、修改注册表或删除文件。
+- **检测默认只读**，不会禁用服务、修改注册表或删除文件；只有显式 `--fix` 才写。
 - 补丁核查基于 KB 号离线比对；补丁可能被累计更新替代，结果需结合系统版本人工复核。
 - canary 检测仅按**文件名/扩展名特征**匹配，存在误报可能，需人工确认。
 - 不采集、不存储、不上传任何用户文档内容或凭据。
+- 自动修复仅用于你拥有或已授权的主机；执行前建议先备份关键数据。
 
 ## 目录结构
 
@@ -54,6 +74,7 @@ RansomGuard/
 │   ├── patch.py            # 补丁/CVE 核查
 │   ├── harden.py           # 防护基线
 │   ├── canary.py           # 勒索痕迹检测
+│   ├── fixer.py            # 分级加固修复（A/B/C + 回滚）
 │   └── report.py           # 报告输出
 └── data/
     └── cve_catalog.json    # 离线 CVE 目录

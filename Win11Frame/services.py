@@ -14,7 +14,7 @@ import os
 import platform
 import sys
 import threading
-from typing import Callable, List, Optional
+from typing import Any, Callable, List, Optional
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _RGUARD = os.path.join(_HERE, "rguard")
@@ -23,7 +23,7 @@ if _RGUARD not in sys.path:
 
 from core.collector import Collector
 from core.models import ScanReport, Severity
-from modules import patch, harden, canary, report as rg_report
+from modules import patch, harden, canary, report as rg_report, fixer
 
 MODULE_LABELS = {
     "patch": "补丁核查",
@@ -95,3 +95,33 @@ class ScanService:
     def export_html(self, path: str) -> None:
         if self.last_report is not None:
             rg_report.write_html(self.last_report, path)
+
+    # ---- graded hardening fix -------------------------------------------
+    def plan_fixes(self):
+        """Read-only: return the list of FixAction objects to repair."""
+        return fixer.plan(self.collector)
+
+    def start_fix(self, actions, policy: str, rollback_path: str,
+                  done: Callable[[Any, Optional[str]], None], app) -> bool:
+        """Apply fixes in a worker thread; `done` runs on the Tk main thread."""
+        if self.scanning:
+            return False
+        self.scanning = True
+
+        def worker() -> None:
+            rep = None
+            error = None
+            try:
+                rep = fixer.execute(self.collector, actions, policy=policy,
+                                    dry_run=False, rollback_path=rollback_path)
+            except Exception as exc:
+                error = str(exc)
+            finally:
+                self.scanning = False
+                try:
+                    app.after(0, lambda: done(rep, error))
+                except Exception:
+                    pass
+
+        threading.Thread(target=worker, daemon=True, name="rguard-fix").start()
+        return True
